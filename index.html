@@ -37,7 +37,7 @@ nav button{background:transparent;border:0;color:#fff;font-size:.85rem;min-heigh
 nav button span{display:block;font-size:1.35rem;line-height:1.3}
 nav button[aria-current=page]{background:#facc15;color:#172554}
 #msg{position:sticky;bottom:88px;background:#facc15;color:#172554;border-radius:12px;padding:10px 14px}#msg:empty{display:none}
-#dl,#cp{width:100%;min-height:56px;margin-bottom:8px}
+#bk,#dl,#cp{width:100%;min-height:56px;margin-bottom:8px}
 #list{background:none;border:0;padding:0}
 #list table,#list tbody,#list tr,#list td{display:block;width:auto;white-space:normal}
 #list tr:first-child{display:none}
@@ -60,7 +60,7 @@ nav button[aria-current=page]{background:#facc15;color:#172554}
 <details><summary>Change my password</summary><p><input id="pw" type="password" autocomplete="new-password" placeholder="New password"> <button id="chg">Change</button></p></details>
 <p id="msg" role="status"></p>
 <h2>Summary</h2><div class="s" id="sum"></div>
-<p><button id="dl">Download SF8 (Excel)</button> <button id="cp">Copy (paste into Sheets/Excel)</button></p><textarea id="out" rows="6" hidden></textarea><p></p>
+<p><button id="bk">Backup all students (Excel)</button> <button id="dl">Download SF8 (Excel)</button> <button id="cp">Copy (paste into Sheets/Excel)</button></p><textarea id="out" rows="6" hidden></textarea><p></p>
 <h2>Student list</h2><div class="s" id="list"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </div>
@@ -150,7 +150,7 @@ let me;try{me=await FS.collection("users").doc(u.uid).get()}catch(e){}
 if(!me||!me.exists){$("lm").textContent="This account has no access yet. Tell the admin.";AU.signOut();return}
 role=me.data().role;const ad=role==="admin";$("login").hidden=true;$("app").hidden=false;$("lm").textContent="";
 $("who").textContent=me.data().username+(ad?" (admin)":" (helper)");
-["admin","dl","cp","school"].forEach(i=>$(i).hidden=!ad);$("d").disabled=!ad;
+["admin","dl","cp","school","bk"].forEach(i=>$(i).hidden=!ad);$("d").disabled=!ad;
 subs.push(FS.collection("settings").doc("main").onSnapshot(s=>{const x=s.data()||{};$("d").value=x.d||"";INFO.forEach(([i])=>{if(document.activeElement!==$(i))$(i).value=x[i]||""});draw()},fail));
 subs.push(FS.collection("students").orderBy("at").onSnapshot(q=>{db=q.docs.map(d=>({...d.data(),id:d.id}));draw()},fail));
 if(ad)subs.push(FS.collection("users").onSnapshot(q=>{const rows=q.docs.filter(d=>d.data().role==="helper");$("users").replaceChildren(...rows.map(d=>{const p=document.createElement("p"),b=document.createElement("button");b.textContent="Remove";b.onclick=()=>d.ref.delete().catch(fail);p.append(d.data().username+" ",b);return p}))},fail))});
@@ -187,4 +187,13 @@ sx.value="MALE";$("add").before(sw);$("w").inputMode="decimal";
 const count=()=>{const c=db.map(calc),n=tiles.querySelectorAll("b");n[0].textContent=db.length;n[1].textContent=c.filter(v=>/Wasted/.test(v.ns)).length;n[2].textContent=c.filter(v=>/Stunted/.test(v.hf)).length};
 const draw0=draw;draw=()=>{draw0();count()};
 show("enc");
+$("bk").onclick=async()=>{if(!window.ExcelJS){$("msg").textContent="Internet is needed to download. Refresh the page.";return}
+if(!db.length){$("msg").textContent="No students encoded yet.";return}
+const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Backup");
+ws.addRow(["Name","Grade","Section","Sex","Birthdate","Weight (kg)","Height (m)","BMI","Nutritional Status","Height for Age"]).font={bold:true};
+db.forEach(r=>{const c=calc(r);ws.addRow([r.n,Number(r.g),r.s,r.x?"FEMALE":"MALE",r.b,r.w,Number((r.h/100).toFixed(3)),c.bmi?Number(c.bmi):"",c.ns||"",c.hf||""])});
+ws.columns.forEach((c,i)=>c.width=i?16:30);
+const name="SF8_backup_"+new Date().toLocaleDateString("en-CA")+".xlsx",data=new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+if(window.claude){$("msg").textContent="Download is not available here. Use Copy.";return}
+const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=name;a.click();$("msg").textContent="Backup downloaded."};
 </script></body></html>
