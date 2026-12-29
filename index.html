@@ -20,8 +20,8 @@ details{margin-top:12px}#msg{font-weight:600}
 <h1>SF8 Nutritional Status</h1>
 <p>Sa device lang na ito naka-save ang data. Mag-download ng kopya pagkatapos mag-encode. I-verify muna sa school nurse o coordinator ang ilang resulta bago isumite.</p>
 <p><label>Petsa ng pagtimbang <input type="date" id="d"></label></p>
-<div><label>Pangalan <input id="n"></label><label>Section <input id="sec" placeholder="7 CATLEYA"></label><label>Sex <select id="x"><option>MALE</option><option>FEMALE</option></select></label><label>Birthdate <input type="date" id="bd"></label><label>Timbang (kg) <input type="number" step="0.1" id="w"></label><label>Tangkad (cm) <input type="number" step="0.1" id="h"></label><button id="add">Idagdag</button></div>
-<details><summary>Mag-paste ng marami galing Excel</summary><p>Ayos ng columns: Pangalan, Section, Sex (M/F), Birthdate (YYYY-MM-DD), Timbang, Tangkad</p><textarea id="p" rows="5"></textarea><button id="imp">Idagdag lahat</button></details>
+<div><label>Pangalan <input id="n"></label><label>Grade <select id="gr"><option value="">Pumili</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>Section <input id="sec" placeholder="hal. CATLEYA"></label><label>Sex <select id="x"><option>MALE</option><option>FEMALE</option></select></label><label>Birthdate <input type="date" id="bd"></label><label>Timbang (kg) <input type="number" step="0.1" id="w"></label><label>Tangkad (m) <input type="number" step="0.01" inputmode="decimal" placeholder="hal. 1.48" id="h"></label><button id="add">Idagdag</button></div>
+<details><summary>Mag-paste ng marami galing Excel</summary><p>Ayos ng columns: Pangalan, Grade, Section, Sex (M/F), Birthdate (YYYY-MM-DD), Timbang, Tangkad</p><textarea id="p" rows="5"></textarea><button id="imp">Idagdag lahat</button></details>
 <p id="msg" role="status"></p>
 <h2>Summary</h2><div class="s" id="sum"></div>
 <p><button id="dl">I-download (Excel/CSV)</button> <button id="cp">Kopyahin (i-paste sa Sheets/Excel)</button></p><textarea id="out" rows="6" hidden></textarea><p></p>
@@ -38,25 +38,25 @@ const[L,M,S,HM,HS]=q,bmi=r.w/(r.h/100)**2,sd=k=>M*(1+L*S*k)**(1/L);let z=((bmi/M
 if(z>3)z=3+(bmi-sd(3))/(sd(3)-sd(2));if(z<-3)z=-3+(bmi-sd(-3))/(sd(-2)-sd(-3));
 const hz=(r.h-HM)/(HM*HS);
 return{age,bmi:bmi.toFixed(1),ns:NS[z<-3?0:z<-2?1:z<=1?2:z<=2?3:4],hf:HF[hz<-3?0:hz<-2?1:hz<=2?2:3]}}
-function summary(){const head=["Section","Sex",...NS,"TOTAL",...HF,"TOTAL"],rows=[head];
+function summary(){const head=["Grade","Section","Sex",...NS,"TOTAL",...HF,"TOTAL"],rows=[head];
 const count=a=>{const c=a.map(calc),n=NS.map(k=>c.filter(v=>v.ns===k).length),h=HF.map(k=>c.filter(v=>v.hf===k).length),t=x=>x.reduce((p,q)=>p+q,0);return[...n,t(n),...h,t(h)]};
-[...new Set(db.map(r=>r.s))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(s=>["MALE","FEMALE"].forEach((x,i)=>rows.push([s,x,...count(db.filter(r=>r.s===s&&r.x===i))])));
-rows.push(["GRAND TOTAL","",...count(db)]);return rows}
-function listing(){return[["Pangalan","Section","Sex","Birthdate","Edad (buwan)","Timbang","Tangkad","BMI","Nutritional Status","Height for Age"],...db.map(r=>{const c=calc(r);return[r.n,r.s,r.x?"FEMALE":"MALE",r.b,c.age??"",r.w,r.h,c.bmi??"",c.ns??"",c.hf??""]})]}
+const key=r=>JSON.stringify([r.g||"",r.s]);[...new Set(db.map(key))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k=>["MALE","FEMALE"].forEach((x,i)=>rows.push([...JSON.parse(k),x,...count(db.filter(r=>key(r)===k&&r.x===i))])));
+rows.push(["GRAND TOTAL","","",...count(db)]);return rows}
+function listing(){return[["Pangalan","Grade","Section","Sex","Birthdate","Edad (buwan)","Timbang (kg)","Tangkad (m)","BMI","Nutritional Status","Height for Age"],...db.map(r=>{const c=calc(r);return[r.n,r.g||"",r.s,r.x?"FEMALE":"MALE",r.b,c.age??"",r.w,(r.h/100).toFixed(2),c.bmi??"",c.ns??"",c.hf??""]})]}
 function table(el,rows,del){const t=document.createElement("table");rows.forEach((row,i)=>{const tr=t.insertRow();row.forEach(v=>{const c=document.createElement(i?"td":"th");c.textContent=v;tr.append(c)});
 if(del&&i){const b=document.createElement("button");b.textContent="Alisin";b.onclick=()=>{db.splice(i-1,1);draw()};tr.insertCell().append(b)}});$(el).replaceChildren(t)}
 function draw(){save();table("sum",summary());table("list",listing(),true);if(!$("d").value)$("msg").textContent="Ilagay muna ang petsa ng pagtimbang."}
-function make(n,s,x,b,w,h){const k=String(x).trim().toUpperCase()[0],t=new Date(b+"T00:00:00Z");w=+w;h=+h;
-if(!n.trim()||!s.trim()||!"MF".includes(k||"?")||!/^\d{4}-\d\d-\d\d$/.test(b)||isNaN(t)||t.toISOString().slice(0,10)!==b||!(w>10&&w<200)||!(h>60&&h<220))return null;
-return{n:n.trim(),s:s.trim().toUpperCase(),x:k==="F"?1:0,b,w,h}}
+function make(n,g,s,x,b,w,h){g=String(g).replace(/grade/i,"").trim();const k=String(x).trim().toUpperCase()[0],t=new Date(b+"T00:00:00Z");w=+w;h=+String(h).replace(",",".");if(h<3)h=Math.round(h*1000)/10;
+if(!n.trim()||!/^([1-9]|1[0-2])$/.test(g)||!s.trim()||!"MF".includes(k||"?")||!/^\d{4}-\d\d-\d\d$/.test(b)||isNaN(t)||t.toISOString().slice(0,10)!==b||!(w>10&&w<200)||!(h>60&&h<220))return null;
+return{n:n.trim(),g,s:s.trim().toUpperCase(),x:k==="F"?1:0,b,w,h}}
 $("add").onclick=()=>{const e=[],g=i=>$(i).value.trim(),d=g("d"),b=g("bd");
-if(!d)e.push("ilagay ang Petsa ng pagtimbang");if(!g("n"))e.push("ilagay ang Pangalan");if(!g("sec"))e.push("i-type ang Section");
+if(!d)e.push("ilagay ang Petsa ng pagtimbang");if(!g("n"))e.push("ilagay ang Pangalan");if(!g("gr"))e.push("piliin ang Grade");if(!g("sec"))e.push("i-type ang Section");
 if(!b)e.push("ilagay ang Birthdate");else if(d&&(months(b,d)<61||months(b,d)>228))e.push("dapat 5 hanggang 19 taong gulang (tingnan ang taon sa Birthdate)");
-if(!(+g("w")>10&&+g("w")<200))e.push("tingnan ang Timbang (kg)");if(!(+g("h")>60&&+g("h")<220))e.push("tingnan ang Tangkad (cm), halimbawa 148");
-if(e.length){$("msg").textContent="Pakiayos: "+e.join("; ")+".";return}const r=make($("n").value,$("sec").value,$("x").value,$("bd").value,$("w").value,$("h").value);
+if(!(+g("w")>10&&+g("w")<200))e.push("tingnan ang Timbang (kg)");const hm=+g("h")<3?+g("h")*100:+g("h");if(!(hm>60&&hm<220))e.push("tingnan ang Tangkad (m), halimbawa 1.48");
+if(e.length){$("msg").textContent="Pakiayos: "+e.join("; ")+".";return}const r=make($("n").value,$("gr").value,$("sec").value,$("x").value,$("bd").value,$("w").value,$("h").value);
 if(!r){$("msg").textContent="Kulang o mali ang isang field. Timbang sa kg, tangkad sa cm.";return}
 db.push(r);["n","bd","w","h"].forEach(i=>$(i).value="");$("msg").textContent="Naidagdag.";draw();$("n").focus()};
-$("imp").onclick=()=>{const bad=[];$("p").value.split("\n").filter(l=>l.trim()).forEach(l=>{const c=l.split("\t").map(v=>v.trim()),r=c.length===6&&make(...c);r?db.push(r):bad.push(l)});
+$("imp").onclick=()=>{const bad=[];$("p").value.split("\n").filter(l=>l.trim()).forEach(l=>{const c=l.split("\t").map(v=>v.trim()),r=c.length===7&&make(...c);r?db.push(r):bad.push(l)});
 $("p").value=bad.join("\n");$("msg").textContent=bad.length?bad.length+" linya ang hindi naidagdag. Nasa box pa sila, pakiayos.":"Naidagdag lahat.";draw()};
 $("d").onchange=()=>{$("msg").textContent="";draw()};
 $("dl").onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
