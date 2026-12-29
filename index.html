@@ -1,4 +1,4 @@
-<!doctype html><html lang="fil"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SF8 Nutritional Status</title><style>
 :root{color-scheme:light dark;--b:#fff;--t:#14231b;--l:#aabbb1;--a:#1f6b4a}
 @media(prefers-color-scheme:dark){:root{--b:#121a16;--t:#e5eee9;--l:#3b4d43;--a:#6fc49a}}
@@ -17,22 +17,51 @@ details{margin-top:12px}#msg{font-weight:600}
 .s{background:#fff;border-radius:14px;padding:0 10px;border:1px solid var(--l)}table{font-size:14px;white-space:nowrap}th{background:#dbeafe}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--b:#1e293b;--t:#e2e8f0;--l:#475569;--a:#93c5fd;background:#0f172a}body{background:#0f172a}#form,#login,.s{background:#1e293b}button{background:#1e293b;color:#93c5fd}#add{background:#facc15;color:#172554}th{background:#334155}}
 [hidden]{display:none!important}#login{max-width:340px;margin:auto}
+
+/* app layout */
+#app{padding-bottom:96px}
+h1{font-size:1.15rem;padding:12px 16px;margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.tiles div{background:#1d4ed8;color:#fff;border-radius:14px;padding:10px;text-align:center;font-size:.8rem}
+.tiles b{display:block;font-size:1.7rem;line-height:1.2}
+.page{display:none}.page.on{display:block}
+input,select{width:100%;min-height:50px;font-size:17px;border-radius:12px}
+#form{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+#form label:first-child,#add{grid-column:1/-1}
+#add{min-height:58px;font-size:1.15rem}
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1}
+.sex button{min-height:52px}.sex button[aria-pressed=true]{background:#1d4ed8;color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#1d4ed8;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:transparent;border:0;color:#fff;font-size:.85rem;min-height:56px}
+nav button span{display:block;font-size:1.35rem;line-height:1.3}
+nav button[aria-current=page]{background:#facc15;color:#172554}
+#msg{position:sticky;bottom:88px;background:#facc15;color:#172554;border-radius:12px;padding:10px 14px}#msg:empty{display:none}
+#dl,#cp{width:100%;min-height:56px;margin-bottom:8px}
+#list{background:none;border:0;padding:0}
+#list table,#list tbody,#list tr,#list td{display:block;width:auto;white-space:normal}
+#list tr:first-child{display:none}
+#list tr{background:var(--b);border:1px solid var(--l);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+#list td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}
+#list td::before{content:attr(data-l);opacity:.7;text-align:left}
+#list td:first-child{font-weight:700;font-size:1.1rem}
+#list td button{width:100%;margin-top:6px}
 </style></head><body>
 <h1>SF8 Nutritional Status</h1>
-<form id="login"><label>Username <input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password <input id="lp" type="password" autocomplete="current-password" required></label><button>Mag-login</button><p id="lm" role="status"></p></form>
+<form id="login"><label>Username <input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password <input id="lp" type="password" autocomplete="current-password" required></label><button>Log in</button><p id="lm" role="status"></p></form>
 <div id="app" hidden>
-<p>Naka-login: <b id="who"></b> <button id="out2">Mag-logout</button></p>
-<p>I-verify muna sa school nurse o coordinator ang ilang resulta bago isumite.</p>
-<p><label>Petsa ng pagtimbang <input type="date" id="d"></label></p>
-<div id="form"><label>Pangalan <input id="n"></label><label>Grade <select id="gr"><option value="">Pumili</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>Section <input id="sec" placeholder="hal. CATLEYA"></label><label>Sex <select id="x"><option>MALE</option><option>FEMALE</option></select></label><label>Birthdate <input type="date" id="bd"></label><label>Timbang (kg) <input type="number" step="0.1" id="w"></label><label>Tangkad (m) <input type="number" step="0.01" inputmode="decimal" placeholder="hal. 1.48" id="h"></label><button id="add">Idagdag</button></div>
-<details><summary>Mag-paste ng marami galing Excel</summary><p>Ayos ng columns: Pangalan, Grade, Section, Sex (M/F), Birthdate (YYYY-MM-DD), Timbang, Tangkad</p><textarea id="p" rows="5"></textarea><button id="imp">Idagdag lahat</button></details>
-<details id="school"><summary>Detalye ng school (para sa SF8 form)</summary><p><label>School Name <input id="sn"></label><label>School ID <input id="sid"></label><label>District <input id="dist"></label><label>Division <input id="div"></label><label>Region <input id="reg"></label><label>School Year <input id="sy"></label><label>Conducted/Assessed By <input id="by"></label><label>Certified Correct By <input id="cert"></label><label>Reviewed By <input id="rev"></label></p></details>
-<details id="admin"><summary>Settings: mga tauhan</summary><p><label>Username <input id="nu" autocapitalize="none"></label><label>Password <input id="np" type="text" autocomplete="off"></label><button id="mk">Idagdag ang tauhan</button></p><div id="users"></div></details>
-<details><summary>Palitan ang password ko</summary><p><input id="pw" type="password" autocomplete="new-password" placeholder="Bagong password"> <button id="chg">Palitan</button></p></details>
+<p>Signed in: <b id="who"></b> <button id="out2">Log out</button></p>
+<p>Please verify sample results with the school nurse or coordinator before submitting.</p>
+<p><label>Date of weighing <input type="date" id="d"></label></p>
+<div id="form"><label>Name <input id="n"></label><label>Grade <select id="gr"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>Section <input id="sec" placeholder="e.g. CATLEYA"></label><label>Sex <select id="x"><option>MALE</option><option>FEMALE</option></select></label><label>Birthdate <input type="date" id="bd"></label><label>Weight (kg) <input type="number" step="0.1" id="w"></label><label>Height (m) <input type="number" step="0.01" inputmode="decimal" placeholder="e.g. 1.48" id="h"></label><button id="add">Add</button></div>
+<details><summary>Paste many rows from Excel</summary><p>Column order: Name, Grade, Section, Sex (M/F), Birthdate (YYYY-MM-DD), Weight, Height</p><textarea id="p" rows="5"></textarea><button id="imp">Add all</button></details>
+<details id="school"><summary>School details (for the SF8 form)</summary><p><label>School Name <input id="sn"></label><label>School ID <input id="sid"></label><label>District <input id="dist"></label><label>Division <input id="div"></label><label>Region <input id="reg"></label><label>School Year <input id="sy"></label><label>Conducted/Assessed By <input id="by"></label><label>Certified Correct By <input id="cert"></label><label>Reviewed By <input id="rev"></label></p></details>
+<details id="admin"><summary>Settings: helpers</summary><p><label>Username <input id="nu" autocapitalize="none"></label><label>Password <input id="np" type="text" autocomplete="off"></label><button id="mk">Add helper</button></p><div id="users"></div></details>
+<details><summary>Change my password</summary><p><input id="pw" type="password" autocomplete="new-password" placeholder="New password"> <button id="chg">Change</button></p></details>
 <p id="msg" role="status"></p>
 <h2>Summary</h2><div class="s" id="sum"></div>
-<p><button id="dl">I-download ang SF8 (Excel)</button> <button id="cp">Kopyahin (i-paste sa Sheets/Excel)</button></p><textarea id="out" rows="6" hidden></textarea><p></p>
-<h2>Listahan</h2><div class="s" id="list"></div>
+<p><button id="dl">Download SF8 (Excel)</button> <button id="cp">Copy (paste into Sheets/Excel)</button></p><textarea id="out" rows="6" hidden></textarea><p></p>
+<h2>Student list</h2><div class="s" id="list"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -44,7 +73,7 @@ const REF=[[[-0.7387,15.2641,0.0839,110.2647,0.04164],[-0.7621,15.2616,0.08414,1
 const NS=["Severely Wasted","Wasted","Normal","Overweight","Obese"],HF=["Severely Stunted","Stunted","Normal","Tall"];
 const $=i=>document.getElementById(i);let db=[];
 function months(b,d){const[y,m,a]=b.split("-").map(Number),[Y,M,A]=d.split("-").map(Number);return(Y-y)*12+M-m-(A<a?1:0)}
-function calc(r){const d=$("d").value;if(!d)return{};const age=months(r.b,d),q=REF[r.x][age-61];if(!q)return{age,ns:"Labas sa edad",hf:"Labas sa edad"};
+function calc(r){const d=$("d").value;if(!d)return{};const age=months(r.b,d),q=REF[r.x][age-61];if(!q)return{age,ns:"Out of age range",hf:"Out of age range"};
 const[L,M,S,HM,HS]=q,bmi=r.w/(r.h/100)**2,sd=k=>M*(1+L*S*k)**(1/L);let z=((bmi/M)**L-1)/(L*S);
 if(z>3)z=3+(bmi-sd(3))/(sd(3)-sd(2));if(z<-3)z=-3+(bmi-sd(-3))/(sd(-2)-sd(-3));
 const hz=(r.h-HM)/(HM*HS);
@@ -53,22 +82,22 @@ function summary(){const head=["Grade","Section","Sex",...NS,"TOTAL",...HF,"TOTA
 const count=a=>{const c=a.map(calc),n=NS.map(k=>c.filter(v=>v.ns===k).length),h=HF.map(k=>c.filter(v=>v.hf===k).length),t=x=>x.reduce((p,q)=>p+q,0);return[...n,t(n),...h,t(h)]};
 const key=r=>JSON.stringify([r.g||"",r.s]);[...new Set(db.map(key))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k=>["MALE","FEMALE"].forEach((x,i)=>rows.push([...JSON.parse(k),x,...count(db.filter(r=>key(r)===k&&r.x===i))])));
 rows.push(["GRAND TOTAL","","",...count(db)]);return rows}
-function listing(){return[["Pangalan","Grade","Section","Sex","Birthdate","Edad (buwan)","Timbang (kg)","Tangkad (m)","BMI","Nutritional Status","Height for Age"],...db.map(r=>{const c=calc(r);return[r.n,r.g||"",r.s,r.x?"FEMALE":"MALE",r.b,c.age??"",r.w,(r.h/100).toFixed(2),c.bmi??"",c.ns??"",c.hf??""]})]}
-function table(el,rows,del){const t=document.createElement("table");rows.forEach((row,i)=>{const tr=t.insertRow();row.forEach(v=>{const c=document.createElement(i?"td":"th");c.textContent=v;tr.append(c)});
-if(del&&i){const b=document.createElement("button");b.textContent="Alisin";b.onclick=()=>{if(confirm("Burahin ang estudyanteng ito?"))FS.collection("students").doc(db[i-1].id).delete().catch(fail)};tr.insertCell().append(b)}});$(el).replaceChildren(t)}
-function draw(){table("sum",summary());table("list",listing(),role==="admin");if(!$("d").value)$("msg").textContent="Ilagay muna ang petsa ng pagtimbang."}
+function listing(){return[["Name","Grade","Section","Sex","Birthdate","Edad (buwan)","Weight (kg)","Height (m)","BMI","Nutritional Status","Height for Age"],...db.map(r=>{const c=calc(r);return[r.n,r.g||"",r.s,r.x?"FEMALE":"MALE",r.b,c.age??"",r.w,(r.h/100).toFixed(2),c.bmi??"",c.ns??"",c.hf??""]})]}
+function table(el,rows,del){const t=document.createElement("table");rows.forEach((row,i)=>{const tr=t.insertRow();row.forEach((v,j)=>{const c=document.createElement(i?"td":"th");c.textContent=v;if(i)c.dataset.l=rows[0][j];tr.append(c)});
+if(del&&i){const b=document.createElement("button");b.textContent="Remove";b.onclick=()=>{if(confirm("Delete this student?"))FS.collection("students").doc(db[i-1].id).delete().catch(fail)};tr.insertCell().append(b)}});$(el).replaceChildren(t)}
+function draw(){table("sum",summary());table("list",listing(),role==="admin");if(!$("d").value)$("msg").textContent="Enter the date of weighing first."}
 function make(n,g,s,x,b,w,h){g=String(g).replace(/grade/i,"").trim();const k=String(x).trim().toUpperCase()[0],t=new Date(b+"T00:00:00Z");w=+w;h=+String(h).replace(",",".");if(h<3)h=Math.round(h*1000)/10;
 if(!n.trim()||!/^([1-9]|1[0-2])$/.test(g)||!s.trim()||!"MF".includes(k||"?")||!/^\d{4}-\d\d-\d\d$/.test(b)||isNaN(t)||t.toISOString().slice(0,10)!==b||!(w>10&&w<200)||!(h>60&&h<220))return null;
 return{n:n.trim(),g,s:s.trim().toUpperCase(),x:k==="F"?1:0,b,w,h}}
 $("add").onclick=()=>{const e=[],g=i=>$(i).value.trim(),d=g("d"),b=g("bd");
-if(!d)e.push("ilagay ang Petsa ng pagtimbang");if(!g("n"))e.push("ilagay ang Pangalan");if(!g("gr"))e.push("piliin ang Grade");if(!g("sec"))e.push("i-type ang Section");
-if(!b)e.push("ilagay ang Birthdate");else if(d&&(months(b,d)<61||months(b,d)>228))e.push("dapat 5 hanggang 19 taong gulang (tingnan ang taon sa Birthdate)");
-if(!(+g("w")>10&&+g("w")<200))e.push("tingnan ang Timbang (kg)");const hm=+g("h")<3?+g("h")*100:+g("h");if(!(hm>60&&hm<220))e.push("tingnan ang Tangkad (m), halimbawa 1.48");
-if(e.length){$("msg").textContent="Pakiayos: "+e.join("; ")+".";return}const r=make($("n").value,$("gr").value,$("sec").value,$("x").value,$("bd").value,$("w").value,$("h").value);
-if(!r){$("msg").textContent="Kulang o mali ang isang field. Timbang sa kg, tangkad sa cm.";return}
-if(!addStudent(r)){$("msg").textContent="Naka-encode na ang estudyanteng ito.";return}["n","bd","w","h"].forEach(i=>$(i).value="");$("msg").textContent="Naidagdag.";draw();$("n").focus()};
+if(!d)e.push("enter the date of weighing");if(!g("n"))e.push("enter the name");if(!g("gr"))e.push("select the grade");if(!g("sec"))e.push("type the section");
+if(!b)e.push("enter the birthdate");else if(d&&(months(b,d)<61||months(b,d)>228))e.push("age must be 5 to 19 (check the birth year)");
+if(!(+g("w")>10&&+g("w")<200))e.push("check the weight (kg)");const hm=+g("h")<3?+g("h")*100:+g("h");if(!(hm>60&&hm<220))e.push("check the height (m), e.g. 1.48");
+if(e.length){$("msg").textContent="Please fix: "+e.join("; ")+".";return}const r=make($("n").value,$("gr").value,$("sec").value,$("x").value,$("bd").value,$("w").value,$("h").value);
+if(!r){$("msg").textContent="A field is missing or wrong.";return}
+if(!addStudent(r)){$("msg").textContent="This student is already encoded.";return}["n","bd","w","h"].forEach(i=>$(i).value="");$("msg").textContent="Added.";draw();$("n").focus()};
 $("imp").onclick=()=>{const bad=[];$("p").value.split("\n").filter(l=>l.trim()).forEach(l=>{const c=l.split("\t").map(v=>v.trim()),r=c.length===7&&make(...c);r&&addStudent(r)||bad.push(l)});
-$("p").value=bad.join("\n");$("msg").textContent=bad.length?bad.length+" linya ang hindi naidagdag. Nasa box pa sila, pakiayos.":"Naidagdag lahat.";draw()};
+$("p").value=bad.join("\n");$("msg").textContent=bad.length?bad.length+" rows were not added. They are still in the box; please fix them.":"All added.";draw()};
 $("d").onchange=()=>{$("msg").textContent="";setting("d",$("d").value);draw()};
 const INFO=[["sn","School Name"],["sid","School ID"],["dist","District"],["div","Division"],["reg","Region"],["sy","School Year"],["by","Conducted/Assessed By"],["cert","Certified Correct By"],["rev","Reviewed By"]];
  INFO.forEach(([i])=>$(i).onchange=()=>setting(i,$(i).value));
@@ -97,43 +126,65 @@ tot.forEach((val,i)=>{const L=ws.getColumn(i+3).letter;ws.getCell(r,i+3).value=r
 for(let c=1;c<14;c++)style(r,c,c===8||c===13?"00B0F0":"FFC000",true);ws.getRow(r).height=22;
 r+=2;[["A","B","Date of Assessment:",v("d")],["C","E","Conducted/Assessed By:",v("by")],["F","I","Certified Correct By:",v("cert")],["J","M","Reviewed By:",v("rev")]].forEach(([a,b,l,val])=>{put(`${a}${r}:${b}${r}`,l,{h:"left"});put(`${a}${r+1}:${b}${r+1}`,val).border={bottom:thin}});
 return wb}
-$("dl").onclick=async()=>{if(!window.ExcelJS){$("msg").textContent="Kailangan ng internet para sa download. I-refresh ang page.";return}
-if(!db.length){$("msg").textContent="Wala pang naka-encode.";return}
+$("dl").onclick=async()=>{if(!window.ExcelJS){$("msg").textContent="Internet is needed to download. Refresh the page.";return}
+if(!db.length){$("msg").textContent="No students encoded yet.";return}
 const data=new Blob([await build().xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-if(dls){dls.save({filename:"SF8.xlsx",data}).catch(()=>{$("msg").textContent="Hindi na-download. Gamitin ang Kopyahin."});return}
-if(window.claude){$("msg").textContent="Walang download dito. Gamitin ang Kopyahin.";return}
+if(dls){dls.save({filename:"SF8.xlsx",data}).catch(()=>{$("msg").textContent="Download failed. Use Copy."});return}
+if(window.claude){$("msg").textContent="Download is not available here. Use Copy.";return}
 const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download="SF8.xlsx";a.click()};
 let dls=null;if(window.claude)window.claude.use("downloads").then(v=>dls=v);
 $("cp").onclick=async()=>{const t=[...summary(),[],...listing()].map(r=>r.map(v=>{v=String(v).replace(/[\t\n]/g," ");return /^[=+\-@]/.test(v)?"'"+v:v}).join("\t")).join("\n");
-try{await navigator.clipboard.writeText(t);$("msg").textContent="Nakopya na. I-paste sa Sheets o Excel.";alertMsg()}catch(e){const o=$("out");o.hidden=false;o.value=t;o.select();$("msg").textContent="Pindutin nang matagal ang text sa box at kopyahin."}};
+try{await navigator.clipboard.writeText(t);$("msg").textContent="Copied. Paste into Sheets or Excel.";alertMsg()}catch(e){const o=$("out");o.hidden=false;o.value=t;o.select();$("msg").textContent="Long-press the text in the box and copy."}};
 const alertMsg=()=>$("msg").scrollIntoView({block:"nearest"});
 firebase.initializeApp(CFG);
 const AU=firebase.auth(),FS=firebase.firestore();
 const mail=u=>u.trim().toLowerCase()+"@sf8-system.firebaseapp.com",okU=u=>/^[a-z0-9._]{3,20}$/.test(u.trim().toLowerCase());
 let role=null,subs=[];
-const say=t=>$("msg").textContent=t,fail=e=>say("Hindi natuloy: "+(e.code||e.message));
-$("login").onsubmit=async ev=>{ev.preventDefault();$("lm").textContent="Sandali...";
-try{await AU.signInWithEmailAndPassword(mail($("lu").value),$("lp").value);$("lp").value="";$("lm").textContent=""}catch(e){$("lm").textContent="Mali ang username o password, o walang internet."}};
+const say=t=>$("msg").textContent=t,fail=e=>say("Failed: "+(e.code||e.message));
+$("login").onsubmit=async ev=>{ev.preventDefault();$("lm").textContent="Please wait...";
+try{await AU.signInWithEmailAndPassword(mail($("lu").value),$("lp").value);$("lp").value="";$("lm").textContent=""}catch(e){$("lm").textContent="Wrong username or password, or no internet."}};
 $("out2").onclick=()=>AU.signOut();
 function reset(){subs.forEach(f=>f());subs=[];db=[];role=null;$("app").hidden=true;$("login").hidden=false;$("sum").replaceChildren();$("list").replaceChildren();$("users").replaceChildren();$("d").value="";INFO.forEach(([i])=>$(i).value="")}
 AU.onAuthStateChanged(async u=>{reset();if(!u)return;
 let me;try{me=await FS.collection("users").doc(u.uid).get()}catch(e){}
-if(!me||!me.exists){$("lm").textContent="Wala pang access ang account na ito. Sabihan ang admin.";AU.signOut();return}
+if(!me||!me.exists){$("lm").textContent="This account has no access yet. Tell the admin.";AU.signOut();return}
 role=me.data().role;const ad=role==="admin";$("login").hidden=true;$("app").hidden=false;$("lm").textContent="";
-$("who").textContent=me.data().username+(ad?" (admin)":" (tauhan)");
+$("who").textContent=me.data().username+(ad?" (admin)":" (helper)");
 ["admin","dl","cp","school"].forEach(i=>$(i).hidden=!ad);$("d").disabled=!ad;
 subs.push(FS.collection("settings").doc("main").onSnapshot(s=>{const x=s.data()||{};$("d").value=x.d||"";INFO.forEach(([i])=>{if(document.activeElement!==$(i))$(i).value=x[i]||""});draw()},fail));
 subs.push(FS.collection("students").orderBy("at").onSnapshot(q=>{db=q.docs.map(d=>({...d.data(),id:d.id}));draw()},fail));
-if(ad)subs.push(FS.collection("users").onSnapshot(q=>{const rows=q.docs.filter(d=>d.data().role==="helper");$("users").replaceChildren(...rows.map(d=>{const p=document.createElement("p"),b=document.createElement("button");b.textContent="Tanggalin";b.onclick=()=>d.ref.delete().catch(fail);p.append(d.data().username+" ",b);return p}))},fail))});
+if(ad)subs.push(FS.collection("users").onSnapshot(q=>{const rows=q.docs.filter(d=>d.data().role==="helper");$("users").replaceChildren(...rows.map(d=>{const p=document.createElement("p"),b=document.createElement("button");b.textContent="Remove";b.onclick=()=>d.ref.delete().catch(fail);p.append(d.data().username+" ",b);return p}))},fail))});
 const setting=(k,v)=>FS.collection("settings").doc("main").set({[k]:v},{merge:true}).catch(fail);
 function addStudent(r){if(db.some(x=>x.n.toLowerCase()===r.n.toLowerCase()&&x.b===r.b))return false;
 const x={...r,by:AU.currentUser.uid,at:Date.now()};db.push(x);FS.collection("students").add(x).catch(fail);return true}
 $("mk").onclick=async()=>{const u=$("nu").value.trim().toLowerCase(),p=$("np").value;
-if(!okU(u)||p.length<8){say("Username: 3 hanggang 20 letra o numero. Password: 8 o higit pa.");return}
+if(!okU(u)||p.length<8){say("Username: 3 to 20 letters or numbers. Password: 8 or more.");return}
 const two=firebase.apps.find(a=>a.name==="two")||firebase.initializeApp(CFG,"two"),a2=two.auth();
 try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE);const c=await a2.createUserWithEmailAndPassword(mail(u),p);
-await FS.collection("users").doc(c.user.uid).set({username:u,role:"helper"});await a2.signOut();$("nu").value=$("np").value="";say("Naidagdag si "+u+".")}
-catch(e){say(e.code==="auth/email-already-in-use"?"May gumagamit na ng username na iyan. Pumili ng iba.":"Hindi natuloy: "+(e.code||e.message))}};
-$("chg").onclick=async()=>{const p=$("pw").value;if(p.length<8){say("8 characters pataas ang password.");return}
-try{await AU.currentUser.updatePassword(p);$("pw").value="";say("Napalitan na ang password.")}catch(e){say(e.code==="auth/requires-recent-login"?"Mag-logout at login ulit, tapos subukan muli.":"Hindi natuloy: "+e.code)}};
+await FS.collection("users").doc(c.user.uid).set({username:u,role:"helper"});await a2.signOut();$("nu").value=$("np").value="";say(u+" was added.")}
+catch(e){say(e.code==="auth/email-already-in-use"?"That username is taken. Choose another.":"Failed: "+(e.code||e.message))}};
+$("chg").onclick=async()=>{const p=$("pw").value;if(p.length<8){say("Password must be 8 characters or more.");return}
+try{await AU.currentUser.updatePassword(p);$("pw").value="";say("Password changed.")}catch(e){say(e.code==="auth/requires-recent-login"?"Log out at login ulit, tapos subukan muli.":"Failed: "+e.code)}};
+
+const app=$("app"),el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+const pages={},nav=el("nav");
+const show=k=>{for(const i in pages){pages[i][0].classList.toggle("on",i===k);if(i===k)pages[i][1].setAttribute("aria-current","page");else pages[i][1].removeAttribute("aria-current")}scrollTo(0,0)};
+const top1=$("who").closest("p");top1.className="top";
+[["enc","✏️","Encode"],["lst","📋","List"],["sum1","📊","Report"],["set","⚙️","Settings"]].forEach(([k,ic,t])=>{const pg=el("section","page"),b=el("button"),sp=el("span");sp.textContent=ic;b.type="button";b.append(sp,t);b.onclick=()=>show(k);nav.append(b);pages[k]=[pg,b];app.append(pg)});
+const move=(k,...n)=>n.forEach(x=>pages[k][0].append(x));
+const tiles=el("div","tiles");["Encoded","Wasted","Stunted"].forEach(t=>{const d=el("div"),b=el("b");b.textContent="0";d.append(b,t);tiles.append(d)});
+const note=[...app.querySelectorAll(":scope>p")].find(p=>p.textContent.startsWith("Please verify"));
+const heads=[...app.querySelectorAll(":scope>h2")],paste=app.querySelector(":scope>details:not([id])");
+const pwd=$("pw").closest("details"),btns=$("dl").closest("p");
+move("enc",tiles,$("d").closest("p"),$("form"),paste);
+move("lst",heads[1],$("list"));
+move("sum1",heads[0],$("sum"),btns,$("out"),note);
+move("set",$("school"),$("admin"),pwd);
+app.append($("msg"),nav);
+const sx=$("x"),sw=el("div","sex");sx.closest("label").hidden=true;
+const bs=[["MALE","👦 Male"],["FEMALE","👧 Female"]].map(([v,t])=>{const b=el("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed",v==="MALE");b.onclick=()=>{sx.value=v;bs.forEach(y=>y.setAttribute("aria-pressed",y===b))};sw.append(b);return b});
+sx.value="MALE";$("add").before(sw);$("w").inputMode="decimal";
+const count=()=>{const c=db.map(calc),n=tiles.querySelectorAll("b");n[0].textContent=db.length;n[1].textContent=c.filter(v=>/Wasted/.test(v.ns)).length;n[2].textContent=c.filter(v=>/Stunted/.test(v.hf)).length};
+const draw0=draw;draw=()=>{draw0();count()};
+show("enc");
 </script></body></html>
